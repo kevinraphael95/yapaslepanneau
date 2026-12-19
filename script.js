@@ -1116,6 +1116,143 @@ document.getElementById("navCourse").addEventListener("click", () => {
 });
 
 /* ============================================================
+ * ADR — TRANSPORT DE MARCHANDISES DANGEREUSES
+ * Page de consultation : classes de danger, lecture d'une
+ * plaque orange, codes danger, marquages complémentaires.
+ * Données : adr.js (ADR_LABELS, ADR_DANGER_CODES, etc.)
+ * ============================================================ */
+
+const adrState = { built: false };
+
+const elAdr = {
+  classes: document.getElementById("adrClasses"),
+  dangerCodes: document.getElementById("adrDangerCodes"),
+  plateExamples: document.getElementById("adrPlateExamples"),
+  plateRules: document.getElementById("adrPlateRules"),
+  extraMarks: document.getElementById("adrExtraMarks"),
+};
+
+// Dessine un losange ADR en SVG inline à partir d'une entrée d'ADR_LABELS.
+function adrDiamondSvg(item) {
+  const color = item.color || "#ffffff";
+  const dark = color === "#ffffff" || color === "#f6c915";
+  const ink = dark ? "#13181d" : "#ffffff";
+  return (
+    `<svg viewBox="0 0 100 100" class="adr-diamond" aria-hidden="true">` +
+    `<rect x="14" y="14" width="72" height="72" rx="6" transform="rotate(45 50 50)" fill="${color}" stroke="#13181d" stroke-width="2"/>` +
+    `<text x="50" y="58" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, Arial" ` +
+    `font-weight="700" font-size="30" fill="${ink}">${item.code}</text>` +
+    `</svg>`
+  );
+}
+
+function buildAdrView() {
+  if (adrState.built) return;
+
+  // 1. Les plaques-étiquettes de danger (losanges)
+  if (elAdr.classes) {
+    elAdr.classes.innerHTML = "";
+    ADR_LABELS.forEach((item) => {
+      const cell = document.createElement("div");
+      cell.className = "adr-item";
+      cell.innerHTML = adrDiamondSvg(item);
+
+      const label = document.createElement("span");
+      label.className = "adr-item-label";
+      label.textContent = item.label;
+
+      const example = document.createElement("span");
+      example.className = "adr-item-example";
+      example.textContent = item.example;
+
+      cell.appendChild(label);
+      cell.appendChild(example);
+      elAdr.classes.appendChild(cell);
+    });
+  }
+
+  // 2. Codes danger (chiffre du haut de la plaque orange)
+  if (elAdr.dangerCodes) {
+    elAdr.dangerCodes.innerHTML = "";
+    ADR_DANGER_CODES.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "adr-code-row";
+      const code = document.createElement("span");
+      code.className = "adr-code-num";
+      code.textContent = item.code;
+      const meaning = document.createElement("span");
+      meaning.className = "adr-code-meaning";
+      meaning.textContent = item.meaning;
+      row.appendChild(code);
+      row.appendChild(meaning);
+      elAdr.dangerCodes.appendChild(row);
+    });
+  }
+
+  // 3. Exemples de plaques orange complètes
+  if (elAdr.plateExamples) {
+    elAdr.plateExamples.innerHTML = "";
+    ADR_PLATE_EXAMPLES.forEach((ex) => {
+      const plate = document.createElement("div");
+      plate.className = "adr-plate";
+      plate.innerHTML =
+        `<div class="adr-plate-top">${ex.danger}</div>` +
+        `<div class="adr-plate-bottom">${ex.onu}</div>`;
+
+      const meaning = document.createElement("span");
+      meaning.className = "adr-plate-meaning";
+      meaning.textContent = ex.meaning;
+
+      const wrap = document.createElement("div");
+      wrap.className = "adr-plate-wrap";
+      wrap.appendChild(plate);
+      wrap.appendChild(meaning);
+      elAdr.plateExamples.appendChild(wrap);
+    });
+  }
+
+  // 4. Règles de lecture (haut / bas / préfixe X)
+  if (elAdr.plateRules) {
+    elAdr.plateRules.innerHTML = "";
+    ADR_PLATE_RULES.forEach((rule) => {
+      const item = document.createElement("div");
+      item.className = "adr-rule";
+      const label = document.createElement("strong");
+      label.textContent = rule.label;
+      const text = document.createElement("span");
+      text.textContent = rule.text;
+      item.appendChild(label);
+      item.appendChild(text);
+      elAdr.plateRules.appendChild(item);
+    });
+  }
+
+  // 5. Marquages complémentaires
+  if (elAdr.extraMarks) {
+    elAdr.extraMarks.innerHTML = "";
+    ADR_EXTRA_MARKS.forEach((mark) => {
+      const item = document.createElement("div");
+      item.className = "adr-extra";
+      const label = document.createElement("strong");
+      label.textContent = `${mark.code} — ${mark.label}`;
+      const text = document.createElement("span");
+      text.textContent = mark.text;
+      item.appendChild(label);
+      item.appendChild(text);
+      elAdr.extraMarks.appendChild(item);
+    });
+  }
+
+  adrState.built = true;
+}
+
+// Ouvre la page ADR depuis la nav ou un bouton dédié.
+function openAdr() {
+  showScreen("adr");
+  buildAdrView();
+}
+
+/* ============================================================
  * EASTER EGG — Konami code (↑ ↑ ↓ ↓ ← → ← →)
  * Ouvre une fenêtre avec une vidéo YouTube lancée automatiquement.
  * ============================================================ */
