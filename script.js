@@ -311,9 +311,10 @@ function commentForStreak(streak) {
 /* ============================================================
  * LOGIQUE COMMUNE AUX DEUX MODES DE JEU
  *
- * Chaque mode existe en deux variantes :
+ * Chaque mode existe en trois variantes :
  *   "short"    : 10 panneaux, score sur 10, une erreur ne stoppe pas la partie ;
- *   "infinite" : on enchaîne jusqu'à la première erreur (record sauvegardé).
+ *   "infinite" : on enchaîne jusqu'à la première erreur (record sauvegardé) ;
+ *   "review"   : jusqu'à 10 panneaux tirés de la liste « Mes erreurs ».
  * ============================================================ */
 
 const SHORT_TOTAL = 10;
@@ -335,9 +336,37 @@ function setRecord(key, value) {
   }
 }
 
+/* ---------- Mes erreurs : panneaux ratés, mémorisés entre les parties ---------- */
+
+const MISSED_KEY = "panneaux-missed";
+const KNOWN_CODES = new Set(SIGNS.map((s) => s.code));
+
+function getMissedCodes() {
+  try {
+    const list = JSON.parse(localStorage.getItem(MISSED_KEY));
+    return Array.isArray(list) ? list.filter((c) => KNOWN_CODES.has(c)) : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+// Erreur : on ajoute. Bonne réponse : on retire.
+function trackMissed(code, correct) {
+  const list = getMissedCodes();
+  const i = list.indexOf(code);
+  if (!correct && i === -1) list.push(code);
+  else if (correct && i !== -1) list.splice(i, 1);
+  else return;
+  try {
+    localStorage.setItem(MISSED_KEY, JSON.stringify(list));
+  } catch (err) {
+    /* stockage indisponible : on ignore */
+  }
+}
+
 function headerLabels(st) {
-  return st.mode === "short"
-    ? { counter: `Panneau ${st.qIndex} / ${SHORT_TOTAL}`, score: `Score : ${st.score}` }
+  return st.mode !== "infinite"
+    ? { counter: `Panneau ${st.qIndex} / ${st.total}`, score: `Score : ${st.score}` }
     : { counter: `Panneau ${st.qIndex}`, score: `Série : ${st.score}` };
 }
 
@@ -346,21 +375,24 @@ function applyAnswer(st, correct) {
   if (correct) st.score += 1;
   (st.results = st.results || []).push(correct);
   if (!correct && st.current) (st.missed = st.missed || []).push(st.current);
-  const lastOfShort = st.mode === "short" && st.qIndex >= SHORT_TOTAL;
-  st.forceEnd = lastOfShort || (st.mode === "infinite" && !correct);
+  if (st.current) trackMissed(st.current.code, correct);
+  const lastOfFixed = st.mode !== "infinite" && st.qIndex >= st.total;
+  st.forceEnd = lastOfFixed || (st.mode === "infinite" && !correct);
 }
 
-// Barre de progression en 10 segments (mode 10 panneaux uniquement).
+// Barre de progression (modes à nombre de panneaux fixe uniquement).
 function renderProgress(el, st) {
   if (!el) return;
-  if (st.mode !== "short") {
+  if (st.mode === "infinite") {
     el.hidden = true;
     return;
   }
   el.hidden = false;
+  const total = st.total || SHORT_TOTAL;
+  el.style.gridTemplateColumns = `repeat(${total}, 1fr)`;
   const results = st.results || [];
   el.innerHTML = "";
-  for (let i = 0; i < SHORT_TOTAL; i++) {
+  for (let i = 0; i < total; i++) {
     const seg = document.createElement("i");
     if (i < results.length) seg.className = results[i] ? "is-ok" : "is-bad";
     else if (i === results.length) seg.className = "is-cur";
@@ -368,8 +400,16 @@ function renderProgress(el, st) {
   }
 }
 
-// Records du mode infini, affichés sur l'accueil.
+// Records du mode infini + bouton « Mes erreurs », affichés sur l'accueil.
 function refreshRecords() {
+  const n = getMissedCodes().length;
+  ["btnStartFindReview", "btnStartTextReview"].forEach((id) => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.hidden = n === 0;
+    b.textContent = `Mes erreurs (${n})`;
+  });
+
   const box = document.getElementById("homeRecords");
   const text = document.getElementById("homeRecordsText");
   if (!box || !text) return;
@@ -432,10 +472,10 @@ function fillEndScreen(st, ids, recordKey) {
   const score = document.getElementById(ids.score);
   const comment = document.getElementById(ids.comment);
 
-  if (st.mode === "short") {
+  if (st.mode !== "infinite") {
     title.textContent = "Résultat";
-    score.textContent = `${st.score} / ${SHORT_TOTAL}`;
-    comment.textContent = commentForScore(st.score / SHORT_TOTAL);
+    score.textContent = `${st.score} / ${st.total}`;
+    comment.textContent = commentForScore(st.score / st.total);
     return;
   }
 
@@ -461,6 +501,7 @@ const SIGN_BY_CODE = new Map(SIGNS.map((s) => [s.code, s]));
 
 const findState = {
   mode: "short",
+  total: SHORT_TOTAL,
   score: 0,
   qIndex: 0,
   locked: false,
@@ -472,7 +513,6 @@ const findState = {
 };
 
 const elFind = {
-  wrap: document.getElementById("findGridWrap"),
   loading: document.getElementById("findGridLoading"),
   grid: document.getElementById("signGrid"),
   prompt: document.getElementById("findPrompt"),
@@ -481,9 +521,6 @@ const elFind = {
   btnNext: document.getElementById("btnFindNext"),
   progress: document.getElementById("findProgress"),
 };
-
-
-
 
 // Construit la grille une seule fois, dans l'ordre de SIGNS. Les panneaux
 // sans image disponible sont simplement absents et ne seront jamais tirés.
@@ -529,7 +566,10 @@ async function buildSignGrid() {
 }
 
 async function startFindGame(mode) {
+  if (mode === "review" && getMissedCodes().length === 0) return showScreen("home");
+
   findState.mode = mode;
+  findState.total = SHORT_TOTAL;
   findState.score = 0;
   findState.results = [];
   findState.missed = [];
@@ -548,7 +588,14 @@ async function startFindGame(mode) {
     return;
   }
 
-  findState.queue = shuffle(findState.pool);
+  if (mode === "review") {
+    const missed = getMissedCodes();
+    findState.queue = shuffle(findState.pool.filter((s) => missed.includes(s.code))).slice(0, SHORT_TOTAL);
+    if (findState.queue.length === 0) return showScreen("home");
+    findState.total = findState.queue.length;
+  } else {
+    findState.queue = shuffle(findState.pool);
+  }
   nextFindQuestion();
 }
 
@@ -561,6 +608,7 @@ function nextFindQuestion() {
     cell.classList.remove("is-correct", "is-wrong", "is-muted");
     cell.disabled = false;
   });
+  elFind.grid.scrollTop = 0;
 
   if (findState.queue.length === 0) findState.queue = shuffle(findState.pool);
   const sign = findState.queue.shift();
@@ -619,6 +667,7 @@ elFind.btnNext.addEventListener("click", () => {
 
 document.getElementById("btnStartFindShort").addEventListener("click", () => startFindGame("short"));
 document.getElementById("btnStartFindInfinite").addEventListener("click", () => startFindGame("infinite"));
+document.getElementById("btnStartFindReview").addEventListener("click", () => startFindGame("review"));
 document.getElementById("btnRetryFind").addEventListener("click", () => startFindGame(findState.mode));
 
 /* ============================================================
@@ -634,6 +683,7 @@ const TAG_SUFFIX = /\s*\((danger|indication|temporaire)\)\s*$/;
 
 const textState = {
   mode: "short",
+  total: SHORT_TOTAL,
   score: 0,
   qIndex: 0,
   locked: false,
@@ -656,6 +706,8 @@ const elText = {
 };
 
 function startTextGame(mode) {
+  if (mode === "review" && getMissedCodes().length === 0) return showScreen("home");
+
   textState.mode = mode;
   textState.score = 0;
   textState.results = [];
@@ -663,18 +715,28 @@ function startTextGame(mode) {
   textState.qIndex = 0;
   textState.locked = false;
   textState.forceEnd = false;
-  textState.queue = shuffle(SIGNS);
+
+  if (mode === "review") {
+    const missed = getMissedCodes();
+    textState.queue = shuffle(SIGNS.filter((s) => missed.includes(s.code))).slice(0, SHORT_TOTAL);
+    textState.total = textState.queue.length;
+  } else {
+    textState.queue = shuffle(SIGNS);
+    textState.total = SHORT_TOTAL;
+  }
   showScreen("quizText");
   nextTextQuestion();
 }
 
 async function nextTextQuestion() {
-  textState.locked = false;
+  // Verrouillé tant que le nouveau panneau n'est pas prêt : impossible de
+  // valider une réponse contre le panneau précédent si le réseau est lent.
+  textState.locked = true;
   textState.forceEnd = false;
   elText.btnNext.hidden = true;
   elText.feedback.hidden = true;
   elText.input.value = "";
-  elText.input.disabled = false;
+  elText.input.disabled = true;
   closeTextSuggestions();
 
   await ensureImages();
@@ -724,6 +786,8 @@ async function nextTextQuestion() {
   };
   elText.image.src = imageUrl;
 
+  textState.locked = false;
+  elText.input.disabled = false;
   elText.input.focus();
 }
 
@@ -862,6 +926,7 @@ elText.btnNext.addEventListener("click", () => {
 
 document.getElementById("btnStartTextShort").addEventListener("click", () => startTextGame("short"));
 document.getElementById("btnStartTextInfinite").addEventListener("click", () => startTextGame("infinite"));
+document.getElementById("btnStartTextReview").addEventListener("click", () => startTextGame("review"));
 document.getElementById("btnRetryText").addEventListener("click", () => startTextGame(textState.mode));
 
 /* ============================================================
