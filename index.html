@@ -52,6 +52,7 @@
     <nav class="nav" aria-label="Navigation">
       <button type="button" id="navHome" class="is-on">Accueil</button>
       <button type="button" id="navCourse">Cours</button>
+      <button type="button" id="navAdr">ADR</button>
     </nav>
     <div class="topbar-right">
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Basculer le thème clair / sombre" aria-pressed="false">
@@ -234,6 +235,28 @@
     <p class="course-empty" id="courseEmpty" hidden>Aucun panneau ne correspond à ta recherche.</p>
   </section>
 
+  <!-- ÉCRAN ADR : TRANSPORT DE MARCHANDISES DANGEREUSES -->
+  <section class="screen" id="screen-adr" hidden>
+    <div class="course-header">
+      <button class="quiz-back" id="btnHomeFromAdr" type="button">‹ Retour</button>
+    </div>
+    <h1 class="title course-title">Signalisation ADR</h1>
+    <p class="lead">Le transport de marchandises dangereuses par route : les plaques-étiquettes de danger, les plaques orange et les codes à connaître.</p>
+
+    <h2 class="course-group-title">Les plaques-étiquettes de danger</h2>
+    <div class="course-grid adr-grid" id="adrClasses"></div>
+
+    <h2 class="course-group-title">Lire une plaque orange</h2>
+    <div class="adr-rules" id="adrPlateRules"></div>
+    <div class="course-grid adr-plates" id="adrPlateExamples"></div>
+
+    <h2 class="course-group-title">Les codes danger</h2>
+    <div class="adr-codes" id="adrDangerCodes"></div>
+
+    <h2 class="course-group-title">Marquages complémentaires</h2>
+    <div class="adr-extras" id="adrExtraMarks"></div>
+  </section>
+
 </main>
 
 <footer id="footer">Illustrations des panneaux : Wikimedia Commons.</footer>
@@ -254,6 +277,7 @@
 </noscript>
 
 <script src="signs.js"></script>
+<script src="adr.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
