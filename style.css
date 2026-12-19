@@ -456,6 +456,191 @@ main#app:has(#screen-quiz-find:not([hidden])) { display: flex; flex-direction: c
 .course-empty { color: var(--muted); }
 
 /* ============================================================
+ * ADR — TRANSPORT DE MARCHANDISES DANGEREUSES
+ * ============================================================ */
+
+.adr-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+
+.adr-item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 14px;
+  row-gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.adr-diamond {
+  grid-row: 1 / 3;
+  width: 64px;
+  height: 64px;
+  align-self: center;
+}
+
+.adr-item-label {
+  font-weight: 600;
+  line-height: 1.3;
+  align-self: end;
+}
+
+.adr-item-example {
+  color: var(--muted);
+  font-size: 0.9rem;
+  align-self: start;
+}
+
+/* ---------- Règles de lecture de la plaque orange ---------- */
+
+.adr-rules {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.adr-rule {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--yellow);
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.adr-rule strong {
+  font-family: var(--display);
+  font-size: 1.3rem;
+}
+
+.adr-rule span {
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+/* ---------- Plaques orange (exemples) ---------- */
+
+.adr-plates {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.adr-plate-wrap {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 14px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.adr-plate {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  width: 96px;
+  height: 72px;
+  background: #e87722;
+  border: 3px solid #13181d;
+  border-radius: 6px;
+  overflow: hidden;
+  color: #13181d;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.adr-plate-top,
+.adr-plate-bottom {
+  display: grid;
+  place-items: center;
+  letter-spacing: 0.04em;
+}
+
+.adr-plate-bottom { border-top: 2px solid #13181d; }
+
+.adr-plate-meaning {
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* ---------- Codes danger ---------- */
+
+.adr-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.adr-code-row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 12px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.adr-code-num {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #e87722;
+  color: #13181d;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+.adr-code-meaning {
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* ---------- Marquages complémentaires ---------- */
+
+.adr-extras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+
+.adr-extra {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.adr-extra strong {
+  font-family: var(--display);
+  font-size: 1.2rem;
+}
+
+.adr-extra span {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 860px) {
+  .adr-item { grid-template-columns: 56px 1fr; }
+  .adr-diamond { width: 56px; height: 56px; }
+  .adr-plate-wrap { grid-template-columns: 84px 1fr; }
+  .adr-plate { width: 84px; height: 64px; font-size: 1.3rem; }
+}
+
+
+/* ============================================================
  * EASTER EGG — fenêtre vidéo (Konami code)
  * ============================================================ */
 
