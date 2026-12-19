@@ -86,18 +86,23 @@ const screens = {
   quizText: document.getElementById("screen-quiz-text"),
   endText: document.getElementById("screen-end-text"),
   course: document.getElementById("screen-course"),
+  adr: document.getElementById("screen-adr"),
 };
 
 function showScreen(name) {
-  Object.values(screens).forEach((el) => (el.hidden = true));
-  screens[name].hidden = false;
+  Object.values(screens).forEach((el) => {
+    if (el) el.hidden = true;
+  });
+  if (screens[name]) screens[name].hidden = false;
   window.scrollTo(0, 0);
 
   // Onglet actif dans la barre du haut + records sur l'accueil.
   const navHome = document.getElementById("navHome");
   const navCourse = document.getElementById("navCourse");
+  const navAdr = document.getElementById("navAdr");
   if (navHome) navHome.classList.toggle("is-on", name === "home");
   if (navCourse) navCourse.classList.toggle("is-on", name === "course");
+  if (navAdr) navAdr.classList.toggle("is-on", name === "adr");
   if (name === "home") refreshRecords();
 }
 
@@ -110,6 +115,7 @@ function showScreen(name) {
   "btnHomeFromEndFind",
   "btnHomeFromEndText",
   "btnHomeFromCourse",
+  "btnHomeFromAdr",
 ].forEach((id) => {
   const btn = document.getElementById(id);
   if (btn) btn.addEventListener("click", () => showScreen("home"));
@@ -1149,6 +1155,14 @@ function adrDiamondSvg(item) {
 function buildAdrView() {
   if (adrState.built) return;
 
+  // Si adr.js n'est pas chargé, on le dit au lieu de planter.
+  if (typeof ADR_LABELS === "undefined") {
+    if (elAdr.classes) {
+      elAdr.classes.textContent = "Données ADR introuvables : vérifie que adr.js est bien chargé avant script.js.";
+    }
+    return;
+  }
+
   // 1. Les plaques-étiquettes de danger (losanges)
   if (elAdr.classes) {
     elAdr.classes.innerHTML = "";
@@ -1251,6 +1265,12 @@ function openAdr() {
   showScreen("adr");
   buildAdrView();
 }
+
+// Boutons qui ouvrent la page ADR (barre du haut + accueil).
+["navAdr", "btnStartAdr"].forEach((id) => {
+  const b = document.getElementById(id);
+  if (b) b.addEventListener("click", openAdr);
+});
 
 /* ============================================================
  * EASTER EGG — Konami code (↑ ↑ ↓ ↓ ← → ← →)
