@@ -17,20 +17,23 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Panneaux — Révise le code de la route</title>
-<meta name="description" content="Quiz gratuit pour réviser les panneaux de signalisation du code de la route français : trouve le panneau, trouve le nom (10 questions ou mode infini) et  des panneaux illustré.">
+<meta name="description" content="Quiz gratuit pour réviser les panneaux de signalisation du code de la route français : trouve le panneau, trouve le nom (10 questions ou mode infini) et liste des panneaux illustrée.">
 <meta name="theme-color" content="#EDEFF2">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Panneaux — Révise le code de la route">
-<meta property="og:description" content="Quiz gratuit pour réviser les panneaux du code de la route : trouve le panneau, trouve le nom, et liste des panneaux illustré.">
+<meta property="og:description" content="Quiz gratuit pour réviser les panneaux du code de la route : trouve le panneau, trouve le nom, et liste des panneaux illustrée.">
 <meta property="og:url" content="https://kevinraphael95.github.io/yapaslepanneau">
-<meta property="og:image" content="https://kevinraphael95.github.io/yapaslepanneau/favicon.svg">
+<meta property="og:image" content="https://kevinraphael95.github.io/yapaslepanneau/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Panneau de signalisation français">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Panneaux — Révise le code de la route">
-<meta name="twitter:description" content="Quiz gratuit pour réviser les panneaux du code de la route : trouve le panneau, trouve le nom, et liste des panneaux illustré.">
+<meta name="twitter:description" content="Quiz gratuit pour réviser les panneaux du code de la route : trouve le panneau, trouve le nom, et liste des panneaux illustrée.">
+<meta name="twitter:image" content="https://kevinraphael95.github.io/yapaslepanneau/og.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +68,7 @@
     <div class="home">
       <div class="home-text">
         <h1 class="title">Connais-tu vraiment les panneaux ?</h1>
-        <p class="lead">Entraîne-toi sur la signalisation du code de la route : retrouve le panneau, devine son nom, ou parcoure la liste des panneaux.</p>
+        <p class="lead">Entraîne-toi sur la signalisation du code de la route : retrouve le panneau, devine son nom, ou parcours la liste des panneaux.</p>
         <p class="home-records" id="homeRecords" hidden><i aria-hidden="true"></i><span id="homeRecordsText"></span></p>
       </div>
 
@@ -80,6 +83,7 @@
             <div class="opts">
               <button class="opt" id="btnStartFindShort" type="button">10 panneaux</button>
               <button class="opt" id="btnStartFindInfinite" type="button">Mode infini</button>
+              <button class="opt" id="btnStartFindReview" type="button" hidden>Mes erreurs</button>
             </div>
           </div>
         </div>
@@ -94,6 +98,7 @@
             <div class="opts">
               <button class="opt" id="btnStartTextShort" type="button">10 panneaux</button>
               <button class="opt" id="btnStartTextInfinite" type="button">Mode infini</button>
+              <button class="opt" id="btnStartTextReview" type="button" hidden>Mes erreurs</button>
             </div>
           </div>
         </div>
