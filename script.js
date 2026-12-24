@@ -344,12 +344,26 @@ function setRecord(key, value) {
 
 /* ---------- Mes erreurs : panneaux ratés, mémorisés entre les parties ---------- */
 
-const MISSED_KEY = "panneaux-missed";
+const MISSED_KEYS = { find: "panneaux-missed-find", text: "panneaux-missed-text" };
 const KNOWN_CODES = new Set(SIGNS.map((s) => s.code));
 
-function getMissedCodes() {
+// Recopie une fois l'ancienne liste commune dans les deux nouvelles.
+try {
+  const old = localStorage.getItem("panneaux-missed");
+  if (old !== null) {
+    Object.values(MISSED_KEYS).forEach((key) => {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, old);
+    });
+    localStorage.removeItem("panneaux-missed");
+  }
+} catch (err) {
+  /* stockage indisponible : on ignore */
+}
+
+// kind : "find" ou "text".
+function getMissedCodes(kind) {
   try {
-    const list = JSON.parse(localStorage.getItem(MISSED_KEY));
+    const list = JSON.parse(localStorage.getItem(MISSED_KEYS[kind]));
     return Array.isArray(list) ? list.filter((c) => KNOWN_CODES.has(c)) : [];
   } catch (err) {
     return [];
@@ -357,14 +371,14 @@ function getMissedCodes() {
 }
 
 // Erreur : on ajoute. Bonne réponse : on retire.
-function trackMissed(code, correct) {
-  const list = getMissedCodes();
+function trackMissed(kind, code, correct) {
+  const list = getMissedCodes(kind);
   const i = list.indexOf(code);
   if (!correct && i === -1) list.push(code);
   else if (correct && i !== -1) list.splice(i, 1);
   else return;
   try {
-    localStorage.setItem(MISSED_KEY, JSON.stringify(list));
+    localStorage.setItem(MISSED_KEYS[kind], JSON.stringify(list));
   } catch (err) {
     /* stockage indisponible : on ignore */
   }
@@ -381,7 +395,7 @@ function applyAnswer(st, correct) {
   if (correct) st.score += 1;
   (st.results = st.results || []).push(correct);
   if (!correct && st.current) (st.missed = st.missed || []).push(st.current);
-  if (st.current) trackMissed(st.current.code, correct);
+  if (st.current) trackMissed(st.kind, st.current.code, correct);
   const lastOfFixed = st.mode !== "infinite" && st.qIndex >= st.total;
   st.forceEnd = lastOfFixed || (st.mode === "infinite" && !correct);
 }
@@ -408,10 +422,10 @@ function renderProgress(el, st) {
 
 // Records du mode infini + bouton « Mes erreurs », affichés sur l'accueil.
 function refreshRecords() {
-  const n = getMissedCodes().length;
-  ["btnStartFindReview", "btnStartTextReview"].forEach((id) => {
+  [["btnStartFindReview", "find"], ["btnStartTextReview", "text"]].forEach(([id, kind]) => {
     const b = document.getElementById(id);
     if (!b) return;
+    const n = getMissedCodes(kind).length;
     b.hidden = n === 0;
     b.textContent = `Mes erreurs (${n})`;
   });
@@ -506,6 +520,7 @@ function fillEndScreen(st, ids, recordKey) {
 const SIGN_BY_CODE = new Map(SIGNS.map((s) => [s.code, s]));
 
 const findState = {
+  kind: "find",
   mode: "short",
   total: SHORT_TOTAL,
   score: 0,
@@ -572,7 +587,7 @@ async function buildSignGrid() {
 }
 
 async function startFindGame(mode) {
-  if (mode === "review" && getMissedCodes().length === 0) return showScreen("home");
+  if (mode === "review" && getMissedCodes("find").length === 0) return showScreen("home");
 
   findState.mode = mode;
   findState.total = SHORT_TOTAL;
@@ -595,7 +610,7 @@ async function startFindGame(mode) {
   }
 
   if (mode === "review") {
-    const missed = getMissedCodes();
+    const missed = getMissedCodes("find");
     findState.queue = shuffle(findState.pool.filter((s) => missed.includes(s.code))).slice(0, SHORT_TOTAL);
     if (findState.queue.length === 0) return showScreen("home");
     findState.total = findState.queue.length;
@@ -688,6 +703,7 @@ const NORM_MEANINGS = ALL_MEANINGS.map((m) => ({ text: m, key: norm(m) }));
 const TAG_SUFFIX = /\s*\((danger|indication|temporaire)\)\s*$/;
 
 const textState = {
+  kind: "text",
   mode: "short",
   total: SHORT_TOTAL,
   score: 0,
@@ -712,7 +728,7 @@ const elText = {
 };
 
 function startTextGame(mode) {
-  if (mode === "review" && getMissedCodes().length === 0) return showScreen("home");
+  if (mode === "review" && getMissedCodes("text").length === 0) return showScreen("home");
 
   textState.mode = mode;
   textState.score = 0;
@@ -723,7 +739,7 @@ function startTextGame(mode) {
   textState.forceEnd = false;
 
   if (mode === "review") {
-    const missed = getMissedCodes();
+    const missed = getMissedCodes("text");
     textState.queue = shuffle(SIGNS.filter((s) => missed.includes(s.code))).slice(0, SHORT_TOTAL);
     textState.total = textState.queue.length;
   } else {
